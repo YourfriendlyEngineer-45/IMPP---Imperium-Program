@@ -1,0 +1,32 @@
+# IMPP / C$ - Stellaria - Imperium
+# Build outputs - do not commit binaries or generated C++
+
+# Compiler outputs
+out
+compiler_bin
+out.cpp
+out_app.cpp
+out_app
+app
+
+# Object and binary
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# Generated test files
+demo.txt
+notes.txt
+
+# Termux / local
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

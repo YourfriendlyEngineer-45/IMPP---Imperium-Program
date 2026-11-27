@@ -1,0 +1,11 @@
+fn main() {
+  let note: string = "Build Imperium, no suffering"
+  file.write("notes.txt", note)
+  let back: string = file.read("notes.txt")
+  print(back)
+  let tasks: List<string> = ["Buy milk", "Build Imperium", "Rest"]
+  for t in tasks {
+    print(t)
+  }
+  print("App done")
+}

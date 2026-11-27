@@ -1,0 +1,198 @@
+fn get_type(t: string) -> string {
+  if t == "string" {
+    return "std::string"
+  }
+  if t == "int" {
+    return "int"
+  }
+  if t == "bool" {
+    return "bool"
+  }
+  if str.startsWith(t, "List<") {
+    let inner: string = str.substr(t, 5, str.len(t) - 6)
+    let inner2: string = get_type(inner)
+    return "std::vector<" + inner2 + ">"
+  }
+  if str.startsWith(t, "Dict<") {
+    let inner2: string = str.substr(t, 5, str.len(t) - 6)
+    let comma: int = str.find(inner2, ",")
+    let k: string = str.trim(str.substr(inner2, 0, comma))
+    let v2: string = str.trim(str.substr(inner2, comma + 1, str.len(inner2) - comma - 1))
+    let k2: string = get_type(k)
+    let v3: string = get_type(v2)
+    return "std::map<" + k2 + ", " + v3 + ">"
+  }
+  return t
+}
+
+fn replace_all(s: string, from: string, to: string) -> string {
+  let out: string = s
+  let pos: int = str.find(out, from)
+  while pos != -1 {
+    let before: string = str.substr(out, 0, pos)
+    let after: string = str.substr(out, pos + str.len(from), str.len(out) - pos - str.len(from))
+    out = before + to + after
+    pos = str.find(out, from)
+  }
+  return out
+}
+
+fn conv_all(v: string) -> string {
+  let out: string = v
+  let fw: string = "file"
+  let dc: string = "."
+  let fd: string = fw + dc
+  let sw: string = "str"
+  let sd: string = sw + dc
+  let sy: string = "sys"
+  let syd: string = sy + dc
+  out = replace_all(out, fd, "impp_file_")
+  out = replace_all(out, sd, "impp_str_")
+  out = replace_all(out, syd, "impp_sys_")
+  return out
+}
+
+fn main() {
+  let fw: string = "file"
+  let dc: string = "."
+  let fd: string = fw + dc
+  let inFile: string = "app.c$"
+  let n: int = file.lines(inFile)
+  file.write("out_app.cpp", "#include \"runtime.h\"\n")
+  let i: int = 0
+  while i < n {
+    let line: string = file.line(inFile, i)
+    let t: string = str.trim(line)
+    if str.startsWith(t, "fn main") {
+      file.append("out_app.cpp", "int main() {")
+    }
+    if str.startsWith(t, "fn ") {
+      if str.startsWith(t, "fn main") == false {
+        let restFn: string = str.substr(t, 3, str.len(t) - 3)
+        let parenOpen: int = str.find(restFn, "(")
+        let nameFn: string = str.trim(str.substr(restFn, 0, parenOpen))
+        let parenClose: int = str.find(restFn, ")")
+        let paramsStr: string = str.trim(str.substr(restFn, parenOpen + 1, parenClose - parenOpen - 1))
+        let arrow: int = str.find(restFn, "->")
+        let braceFn: int = str.find(restFn, "{")
+        let retStr: string = str.trim(str.substr(restFn, arrow + 2, braceFn - arrow - 2))
+        let retC: string = get_type(retStr)
+        let paramsC: string = ""
+        if paramsStr == "" {
+          paramsC = ""
+        }
+        if paramsStr != "" {
+          let remaining: string = paramsStr
+          let first: bool = true
+          while str.find(remaining, ",") != -1 {
+            let comma2: int = str.find(remaining, ",")
+            let oneParam: string = str.trim(str.substr(remaining, 0, comma2))
+            let colon2: int = str.find(oneParam, ":")
+            let pname: string = str.trim(str.substr(oneParam, 0, colon2))
+            let ptype: string = str.trim(str.substr(oneParam, colon2 + 1, str.len(oneParam) - colon2 - 1))
+            let pctype: string = get_type(ptype)
+            if first == false {
+              paramsC = paramsC + ", "
+            }
+            paramsC = paramsC + pctype + " " + pname
+            first = false
+            remaining = str.trim(str.substr(remaining, comma2 + 1, str.len(remaining) - comma2 - 1))
+          }
+          let colon3: int = str.find(remaining, ":")
+          let pname3: string = str.trim(str.substr(remaining, 0, colon3))
+          let ptype3: string = str.trim(str.substr(remaining, colon3 + 1, str.len(remaining) - colon3 - 1))
+          let pctype3: string = get_type(ptype3)
+          if first == false {
+            paramsC = paramsC + ", "
+          }
+          paramsC = paramsC + pctype3 + " " + pname3
+        }
+        file.append("out_app.cpp", retC + " " + nameFn + "(" + paramsC + ") {")
+      }
+    }
+    if str.startsWith(t, "if ") {
+      let rest: string = str.substr(t, 3, str.len(t) - 3)
+      let brace: int = str.find(rest, "{")
+      let cond: string = str.trim(str.substr(rest, 0, brace))
+      file.append("out_app.cpp", "if (" + conv_all(cond) + ") {")
+    }
+    if str.startsWith(t, "else if ") {
+      let rest2: string = str.substr(t, 8, str.len(t) - 8)
+      let brace2: int = str.find(rest2, "{")
+      let cond2: string = str.trim(str.substr(rest2, 0, brace2))
+      file.append("out_app.cpp", "else if (" + conv_all(cond2) + ") {")
+    }
+    if str.startsWith(t, "else") {
+      if str.startsWith(t, "else if") == false {
+        file.append("out_app.cpp", "else {")
+      }
+    }
+    if str.startsWith(t, "while ") {
+      let rest3: string = str.substr(t, 6, str.len(t) - 6)
+      let brace3: int = str.find(rest3, "{")
+      let cond3: string = str.trim(str.substr(rest3, 0, brace3))
+      file.append("out_app.cpp", "while (" + conv_all(cond3) + ") {")
+    }
+    if str.startsWith(t, "let ") {
+      let rest4: string = str.substr(t, 4, str.len(t) - 4)
+      let colon: int = str.find(rest4, ":")
+      let eq: int = str.find(rest4, "=")
+      let name: string = str.trim(str.substr(rest4, 0, colon))
+      let type: string = str.trim(str.substr(rest4, colon + 1, eq - colon - 1))
+      let val: string = str.trim(str.substr(rest4, eq + 1, str.len(rest4) - eq - 1))
+      if str.startsWith(val, "[") {
+        val = "{" + str.substr(val, 1, str.len(val) - 2) + "}"
+      }
+      let ctype: string = get_type(type)
+      val = conv_all(val)
+      file.append("out_app.cpp", ctype + " " + name + " = " + val + ";")
+    }
+    if str.startsWith(t, "print(") {
+      let inner: string = str.substr(t, 6, str.len(t) - 7)
+      inner = conv_all(inner)
+      file.append("out_app.cpp", "std::cout << " + inner + " << std::endl;")
+    }
+    if str.startsWith(t, "for ") {
+      let rest5: string = str.substr(t, 4, str.len(t) - 4)
+      let inPos: int = str.find(rest5, " in ")
+      let var: string = str.trim(str.substr(rest5, 0, inPos))
+      let brace5: int = str.find(rest5, "{")
+      let coll: string = str.trim(str.substr(rest5, inPos + 4, brace5 - inPos - 4))
+      file.append("out_app.cpp", "for (auto " + var + " : " + conv_all(coll) + ") {")
+    }
+    if str.startsWith(t, "return") {
+      let rest6: string = str.trim(str.substr(t, 6, str.len(t) - 6))
+      file.append("out_app.cpp", "return " + conv_all(rest6) + ";")
+    }
+    if str.find(t, ".push(") != -1 {
+      let pushed: string = conv_all(t)
+      pushed = replace_all(pushed, ".push(", ".push_back(")
+      file.append("out_app.cpp", pushed + ";")
+    }
+    if str.startsWith(t, fd) {
+      file.append("out_app.cpp", conv_all(t) + ";")
+    }
+    let eqPos: int = str.find(t, "=")
+    let eqeqPos: int = str.find(t, "==")
+    if eqPos != -1 {
+      if eqeqPos == -1 {
+        if str.startsWith(t, "let ") == false {
+          if str.startsWith(t, "if ") == false {
+            if str.startsWith(t, "while ") == false {
+              if str.find(t, ".push(") == -1 {
+                let left: string = str.trim(str.substr(t, 0, eqPos))
+                let right: string = str.trim(str.substr(t, eqPos + 1, str.len(t) - eqPos - 1))
+                file.append("out_app.cpp", left + " = " + conv_all(right) + ";")
+              }
+            }
+          }
+        }
+      }
+    }
+    if t == "}" {
+      file.append("out_app.cpp", "}")
+    }
+    i = i + 1
+  }
+  print("V7 done")
+}

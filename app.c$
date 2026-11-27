@@ -1,0 +1,47 @@
+fn add(a: int, b: int) -> int {
+  return a + b
+}
+
+fn greet(name: string) -> string {
+  let upperName: string = str.upper(name)
+  return upperName
+}
+
+fn main() {
+  let name: string = "aeron"
+  let upper: string = greet(name)
+  print(upper)
+  let total: int = add(10, 20)
+  print(total)
+  let tasks: List<string> = ["Build", "Ship"]
+  tasks.push("Launch")
+  for t in tasks {
+    print(t)
+  }
+  let scores: Dict<string, int> = {}
+  scores["Aeron"] = 100
+  print(scores["Aeron"])
+  if str.contains(name, "ero") {
+    print("contains ero")
+  }
+  else {
+    print("no ero")
+  }
+  let parts: List<string> = str.split("a,b,c", ",")
+  for p in parts {
+    print(p)
+  }
+  let i: int = 0
+  while i < 2 {
+    print("loop")
+    i = i + 1
+  }
+  file.write("demo.txt", upper)
+  if file.exists("demo.txt") {
+    let back: string = file.read("demo.txt")
+    print(back)
+  }
+  let now: int = sys.time()
+  print(now)
+  print("All in one IMPP done")
+}

@@ -1,0 +1,15 @@
+fn main() {
+  let scores: List<int> = [90, 85, 95]
+  let total: int = 0
+  for s in scores {
+    print(s)
+    total = total + s
+  }
+  print(total)
+  if total == 270 {
+    print("Perfect")
+  } else {
+    print("Try again")
+  }
+  print("Done, Imperium")
+}
